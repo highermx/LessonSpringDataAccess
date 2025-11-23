@@ -1,17 +1,39 @@
 package org.example;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+import org.example.dao.AuthorDao;
+import org.example.dao.BookDao;
+import org.example.model.Author;
+import org.example.model.Book;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import java.util.List;
+
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+        try (var context = new AnnotationConfigApplicationContext(DatabaseConfig.class)) {
+            var authorDao = context.getBean(AuthorDao.class);
+            var bookDao = context.getBean(BookDao.class);
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+            // Создание автора
+            Author author = new Author();
+            author.setName("Лев Толстой");
+            author.setCountry("Россия");
+            authorDao.save(author);
+
+            // Создание книги
+            Book book = new Book();
+            book.setTitle("Война и мир");
+            book.setPublishedYear(1869);
+            book.setAuthorId(author.getId());
+            bookDao.save(book);
+
+            // Чтение данных
+            Author savedAuthor = authorDao.findById(author.getId()).orElseThrow();
+            System.out.println("Автор: " + savedAuthor.getName());
+
+            List<Book> books = bookDao.findByAuthorId(author.getId());
+            books.forEach(b -> System.out.println("Книга: " + b.getTitle()));
         }
+
     }
 }
